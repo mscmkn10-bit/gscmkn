@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- यह लाइन डार्क मोड को रोकती है -->
+    <meta name="color-scheme" content="light"> 
+    <title>MODT CHARGE Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6 !important; /* Force light background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #333333 !important; /* Force dark text */
+        }
+        .calculator-box {
+            background: #ffffff !important;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50 !important;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568 !important;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 18px;
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+        .results-container {
+            margin-top: 25px;
+            background: #f8fafc !important;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: #4a5568 !important;
+            font-size: 16px;
+        }
+        .row span:last-child {
+            font-weight: 600;
+            color: #1e293b !important;
+        }
+        .rate-badge {
+            font-size: 12px;
+            background: #e2e8f0 !important;
+            color: #333 !important;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 20px;
+            color: #059669 !important;
+            border-top: 2px dashed #cbd5e1;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        .info-text {
+            font-size: 12px;
+            color: #64748b !important;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .credit-footer {
+            margin-top: 25px;
+            text-align: center;
+            font-weight: bold;
+            color: #2980b9 !important;
+            font-size: 16px;
+            background-color: #ebf5fb !important;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-box">
+    <h2>MODT CHARGE Calculator</h2>
+    
+    <div class="form-group" style="margin-top: 20px;">
+        <label for="loanAmount">Loan Amount दर्ज करें:</label>
+        <input type="number" id="loanAmount" placeholder="उदाहरण: 1500000" oninput="calculateFees()">
+    </div>
+
+    <div class="results-container" id="resultBlock" style="display:none;">
+        <div class="row">
+            <span>Stamp Duty (SD) <small id="sdCapText" style="color:red; display:none;">(Max Capped)</small>:</span> 
+            <span id="sdVal">₹ 0.00</span>
+        </div>
+        <div class="row">
+            <span>Registration Fee (RF) <small id="rfCapText" style="color:red; display:none;">(Max Capped)</small>:</span> 
+            <span id="rfVal">₹ 0.00</span>
+        </div>
+        <div class="row">
+            <span>Surcharge <span id="surchargeRateBadge" class="rate-badge">0%</span>:</span> 
+            <span id="surVal">₹ 0.00</span>
+        </div>
+        <div class="row">
+            <span>CSI (Fixed):</span> 
+            <span>₹ 500.00</span>
+        </div>
+        
+        <div class="total-row">
+            <span>Total Amount:</span> 
+            <span id="grandTotalVal">₹ 0.00</span>
+        </div>
+    </div>
+    
+    <div class="info-text">रकम डालते ही कैलकुलेशन अपने आप हो जाएगी।</div>
+
+    <div class="credit-footer">
+        by Govind Singh Makrana
+    </div>
+</div>
+
+<script>
+    function calculateFees() {
+        let loanAmount = parseFloat(document.getElementById('loanAmount').value);
+        let resultBlock = document.getElementById('resultBlock');
+
+        if (isNaN(loanAmount) || loanAmount <= 0) {
+            resultBlock.style.display = 'none';
+            return;
+        }
+
+        resultBlock.style.display = 'block';
+
+        // 1. Stamp Duty (SD) - 0.25%, Max 15,00,000
+        let calcSD = loanAmount * 0.0025;
+        let finalSD = calcSD;
+        if (finalSD > 1500000) {
+            finalSD = 1500000;
+            document.getElementById('sdCapText').style.display = 'inline';
+        } else {
+            document.getElementById('sdCapText').style.display = 'none';
+        }
+
+        // 2. Registration Fee (RF) - 0.5%, Max 1,00,000
+        let calcRF = loanAmount * 0.005;
+        let finalRF = calcRF;
+        if (finalRF > 100000) {
+            finalRF = 100000;
+            document.getElementById('rfCapText').style.display = 'inline';
+        } else {
+            document.getElementById('rfCapText').style.display = 'none';
+        }
+
+        // 3. Surcharge - 10 लाख से ऊपर पर 33%, नहीं तो 30%
+        let surchargeRate = 0.30; 
+        if (loanAmount > 1000000) {
+            surchargeRate = 0.33; 
+        }
+        
+        let surcharge = finalSD * surchargeRate;
+        
+        document.getElementById('surchargeRateBadge').innerText = (surchargeRate * 100) + "% of SD";
+
+        // 4. CSI (Fixed)
+        let csi = 500.00;
+
+        // 5. Total Charges
+        let grandTotal = finalSD + finalRF + surcharge + csi;
+
+        const formatter = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+        
+        document.getElementById('sdVal').innerText = "₹ " + finalSD.toLocaleString('en-IN', formatter);
+        document.getElementById('rfVal').innerText = "₹ " + finalRF.toLocaleString('en-IN', formatter);
+        document.getElementById('surVal').innerText = "₹ " + surcharge.toLocaleString('en-IN', formatter);
+        document.getElementById('grandTotalVal').innerText = "₹ " + grandTotal.toLocaleString('en-IN', formatter);
+    }
+</script>
+
+</body>
+</html>
